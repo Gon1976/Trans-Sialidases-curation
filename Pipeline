@@ -1,0 +1,190 @@
+MANUAL CURATION PIPELINE
+
+Project:
+Workshop-based manual curation of trans-sialidase gene models in the
+Trypanosoma cruzi Dm28c genome.
+
+Repository:
+https://github.com/Gon1976/Trans-Sialidases-curation
+
+Description
+
+This document describes the main computational steps used during the
+supervised manual curation of trans-sialidase (TS) gene models in the
+Trypanosoma cruzi Dm28c genome.
+
+The workflow started from 498 previously annotated TS candidate gene
+models (Greif et al, 2026). The initial candidates were evaluated using sequence-based
+analyses and signal peptide, transmembrane topology, and GPI-anchor
+predictions. Candidate loci requiring further inspection were manually
+curated using genomic and transcriptomic evidence, together with the
+Artemis genome browser.
+
+The commands below are provided as examples of the analyses performed
+during the workshop. Input and output filenames should be adapted to
+the local directory structure.
+
+Initial dataset
+
+The initial dataset consisted of 498 previously annotated TS candidate
+proteins:
+
+InitialDataset498.fasta
+
+The corresponding annotation and genome resources are available in the
+data/ directory of this repository.
+
+Signal peptide prediction
+
+Signal peptide prediction was performed using SignalP 6.0.
+SignalP 6.0 was running online: https://services.healthtech.dtu.dk/services/SignalP-6.0/
+
+Transmembrane topology prediction and SignalP alternative detection using DeepTMHMM.
+
+Example command:
+
+biolib run DTU/DeepTMHMM --fasta InitialDataset498.fasta -o biolib_results_498
+
+The resulting predictions were inspected to identify transmembrane
+regions and to distinguish possible signal peptides from other
+transmembrane segments.
+
+GPI-anchor prediction
+
+GPI-anchor predictions were generated using PredGPI.
+
+Example command:
+
+./predgpi.py -f ../articulo/InitialDataset498.fasta -o Initial_gpi.gff -m gff3
+
+The resulting GFF3 file was used to identify proteins with predicted
+GPI-anchor attachment sites.
+
+Generation of the signal peptide summary table
+
+The DeepTMHMM output was converted into a simplified tab-separated
+summary table containing:
+
+ID
+signal
+start
+end
+
+The following command was used to generate the table from the
+TMRs.gff3 output:
+
+{
+    echo -e "ID\tsignal\tstart\tend"
+    awk '
+    /^# /{all[$2]=1; next}
+    $2=="signal"{sig[$1]=1; st[$1]=$3; en[$1]=$4}
+    END{
+        for(n in all)
+            printf "%s\t%s\t%s\t%s\n",
+            n,
+            (n in sig)?"Yes":"No",
+            (n in sig)?st[n]:"",
+            (n in sig)?en[n]:""
+    }' TMRs.gff3 | sort
+} > signalP_YesNo_coords.tsv
+
+6. Recovery of selected sequence sets
+
+Specific subsets of proteins were extracted from the initial FASTA
+file using the script mycsplit.py.
+
+For example, a list containing the identifiers of the 397 proteins
+classified as well annotated was used to generate the corresponding
+FASTA file:
+
+python3 mycsplit.py lista397 articulo/InitialDataset498.fasta
+
+The resulting FASTA file was:
+
+397TS_ok.fasta
+
+The same approach was used to extract other subsets of sequences,
+including the 101 candidates subjected to detailed manual curation:
+
+101TS_ManualCuration.fasta
+
+The script used for this step is available in:
+
+scripts/mycsplit.py
+
+7. Genomic read alignment with minimap2
+
+PacBio HiFi genomic reads were aligned against selected genomic
+sequences or candidate loci using minimap2.
+
+Generic example:
+
+minimap2 -ax map-hifi reference.fasta reads.fastq.gz > genomic_reads.sam
+
+The resulting SAM file could be converted, sorted, and indexed using
+samtools:
+
+samtools view -bS genomic_reads.sam | samtools sort -o genomic_reads.sorted.bam
+
+samtools index genomic_reads.sorted.bam
+
+The alignments were inspected to evaluate read support for gene
+boundaries, coding regions, alternative starts, fragmented ORFs, and
+possible gene model corrections.
+
+RNA-seq read alignment with Bowtie2
+
+RNA-seq reads were aligned against the relevant genomic sequences
+using Bowtie2.
+
+Generic example for paired-end reads:
+
+bowtie2-build reference.fasta reference_index
+
+bowtie2 -x reference_index \
+    -1 reads_R1.fastq.gz \
+    -2 reads_R2.fastq.gz \
+    -S RNAseq.sam
+
+The resulting SAM file could be converted, sorted, and indexed using
+samtools:
+
+samtools view -bS RNAseq.sam | samtools sort -o RNAseq.sorted.bam
+
+samtools index RNAseq.sorted.bam
+
+RNA-seq alignments were inspected as supporting evidence for
+transcription, exon boundaries, coding regions, and alternative
+transcript structures.
+
+Manual curation and final annotation
+
+Candidates showing potential annotation inconsistencies were inspected
+at the genomic-locus level using Artemis and the available genomic and
+transcriptomic evidence.
+
+The manual curation included, when applicable:
+
+inspection of the original gene model;
+evaluation of ORF integrity;
+inspection of alternative start codons;
+identification of fragmented gene models;
+evaluation of adjacent ORFs;
+reconstruction of coding sequences when supported by the evidence;
+identification of pseudogenes and disrupted coding regions; and
+correction of gene coordinates and annotation attributes.
+
+All student-generated annotations were subsequently reviewed by the
+workshop instructors.
+
+The final corrected annotation is provided as:
+
+TcDm28cT2T_TSCorrected_18jun26.gff
+
+The final manually curated sequence set is provided as:
+
+TS_ManualCurated_11feb26.fasta
+
+The original annotation is provided as:
+
+TcDm28cT2T_withoutCorrections.gff
