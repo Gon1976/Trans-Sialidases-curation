@@ -11,5 +11,7 @@ The data folder includes:
 - DeepTHMHH results (signalP_YesNo_DeepTHMM_Results.tsv)
 - GPIPred results (Initital_gpi.gff)
 
+The scripts folder includes all scripts used in the work.
+
 The main folde includes: 
 The pipeline used in the manuscript: "Workshop-based manual curation enhances trans-sialidase gene annotation in the Trypanosoma cruzi genome"
