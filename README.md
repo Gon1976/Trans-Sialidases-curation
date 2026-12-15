@@ -3,7 +3,7 @@ Curated Trypanosoma cruzi Dm28c trans-sialidase annotations generated through a 
 
 The data folder includes:
 - Final fasta file of 464 manual curated trans-sialidases from Trypanosoma cruzi Dm28c genome (Final464TS.fasta). 
-- Final gff file with commented lines (removed annotation) and new annotation of TS genes (TcDm28cT2T_TSCorrected_18jun26.gff)
+- Final gff file with commented lines (removed annotation) and new annotation of TS genes (TcDm28cT2T_TSCorrected_14dic26.gff)
 - Original gff file (TcDm28cT2T_withoutCorrections.gff)
 - Original fasta file with 498 annotated TS genes (InitialDataset498.fasta).
 - Fasta file with 398 genes considered well annotated (398TS_ok.fasta).
